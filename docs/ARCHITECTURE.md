@@ -18,7 +18,7 @@ Bun, Expo CLI, Metro, adb client, caches) runs in Docker.
 │                                                                      │
 │  ~/.expoemu/            (ENV_HOME, fully isolated)          │
 │    sdk/platform-tools/adb  ──>  adb server  127.0.0.1:5037           │
-│    sdk/emulator/emulator   ──>  Android 16 VM (Hypervisor.framework) │
+│    sdk/emulator/emulator   ──>  Android 17 VM (Hypervisor.framework) │
 │    sdk/system-images/...        ▲ registers with adb server          │
 │    avd/expo_pixel_api36.avd     │                                    │
 │                                 │                                    │

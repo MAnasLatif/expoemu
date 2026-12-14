@@ -6,6 +6,13 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Devices now run Android 17 (API 37) with Google Play instead of Android 16
+  with Google APIs only. Sign in to the Play Store to install apps and keep
+  Chrome, Google Play services and other apps up to date. The emulator is
+  updated to 37.3.10.
+
 ## [0.7.0] - 2026-11-16
 
 ### Added

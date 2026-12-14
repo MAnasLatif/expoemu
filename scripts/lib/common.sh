@@ -403,8 +403,9 @@ profile_spec() {
 # All devices share the one system image; each only adds its own data disk.
 write_avd() {
   local name="$1" hwdev="$2" w="$3" h="$4" dpi="$5" ram="$6" profile="$7"
-  local dir="$AVD_HOME/$name.avd" cpu_arch
+  local dir="$AVD_HOME/$name.avd" cpu_arch tag_display="Google APIs" playstore=false
   cpu_arch="$([ "$HOST_ARCH" = x86_64 ] && echo x86_64 || echo arm64)"
+  case "$SYSTEM_IMAGE_TAG" in *playstore*) tag_display="Google Play"; playstore=true ;; esac
   mkdir -p "$dir"
   cat > "$AVD_HOME/$name.ini" <<EOF
 avd.ini.encoding=UTF-8
@@ -424,9 +425,9 @@ hw.ramSize=$ram
 vm.heapSize=256
 image.sysdir.1=$SYS_IMG_REL/
 tag.id=$SYSTEM_IMAGE_TAG
-tag.display=Google APIs
+tag.display=$tag_display
 target=android-${SYSTEM_IMAGE_API}
-PlayStore.enabled=false
+PlayStore.enabled=$playstore
 hw.device.name=$hwdev
 hw.device.manufacturer=Google
 hw.lcd.width=$w

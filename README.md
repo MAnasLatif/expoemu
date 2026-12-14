@@ -15,7 +15,9 @@ expoemu up          # then, in any Expo project: phone boots, Metro starts, your
 
 - 🐳 **Toolchain in Docker:** JDK 17, Node.js, Bun, Expo CLI, Metro, adb
 - 📱 **Native emulator on macOS:** Google's Android Emulator with an Android
-  16 (API 36) Pixel device, hardware-accelerated by Hypervisor.framework
+  17 (API 37) Pixel device with Google Play, hardware-accelerated by
+  Hypervisor.framework. Sign in to the Play Store to keep Chrome and other
+  apps up to date
 - 🤖 **AI-assistant ready:** one command (`npx skills add MAnasLatif/expoemu`)
   gives Claude Code, Cursor, Codex & co. an [Agent Skill](#ai-assistant-skill-let-your-agent-test-the-app)
   to run, inspect, tap through and verify your app on their own

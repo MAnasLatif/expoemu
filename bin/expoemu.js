@@ -90,7 +90,8 @@ SETUP & LIFECYCLE
 
 SEVERAL DEVICES AT ONCE
   devices                           list devices and which are running
-  device create NAME [--profile phone|small|large|tablet|foldable]
+  device create NAME [--profile phone|small|large|tablet|foldable] [--from DEVICE]
+                                    --from copies a stopped device's apps and updates
   device delete NAME | device profiles
   --device NAME (or -d NAME)        target a device with ANY command, e.g.
                                     expoemu emulator start --device tablet

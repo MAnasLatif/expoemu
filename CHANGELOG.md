@@ -6,6 +6,12 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `device create NAME --from DEVICE` copies a stopped device's installed apps,
+  app updates and sign-ins, so you update Chrome and Google apps only once.
+  On APFS the copy is instant and shares disk space.
+
 ## [0.8.0] - 2026-12-14
 
 ### Changed

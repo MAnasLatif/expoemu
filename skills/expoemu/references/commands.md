@@ -46,7 +46,7 @@ Add `--device NAME` (or `-d NAME`) to any command to target one device; for
 | Command | What it does |
 |---------|--------------|
 | `devices` | Created devices, profile, screen size and running serial. `*` marks the default. |
-| `device create NAME [--profile phone\|small\|large\|tablet\|foldable]` | New device (shares the system image; ~2 GB data). |
+| `device create NAME [--profile phone\|small\|large\|tablet\|foldable] [--from DEVICE]` | New device (shares the system image; ~2 GB data). `--from` copies a stopped device's installed apps, app updates and sign-ins. |
 | `device delete NAME [--yes]` | Delete a device and its data (not the default). |
 | `device profiles` | List profiles with screen and RAM. |
 

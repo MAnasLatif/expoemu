@@ -5,7 +5,10 @@
 # data (~2 GB) and uses its own RAM while running (2–4 GB).
 #
 #   devices                               list devices and which are running
-#   device create NAME [--profile P]      new device (default profile: phone)
+#   device create NAME [--profile P] [--from DEVICE]
+#                                         new device (default profile: phone).
+#                                         --from copies DEVICE's apps, updates and
+#                                         sign-ins (DEVICE must be stopped)
 #   device delete NAME [--yes]            delete a device and its data
 #   device profiles                       available profiles
 #
@@ -58,19 +61,33 @@ case "$cmd" in
     done ;;
 
   create)
-    [ $# -ge 1 ] || die "usage: device create NAME [--profile $(echo "$PROFILES" | tr ' ' '|')]"
-    name="$1"; shift; profile=phone
+    [ $# -ge 1 ] || die "usage: device create NAME [--profile $(echo "$PROFILES" | tr ' ' '|')] [--from DEVICE]"
+    name="$1"; shift; profile=phone from=""
     while [ $# -gt 0 ]; do
-      case "$1" in --profile) profile="${2:-}"; shift ;; *) die "unknown option: $1" ;; esac; shift
+      case "$1" in
+        --profile) profile="${2:-}"; shift ;;
+        --from) from="$(device_name "${2:-}")"; shift ;;
+        *) die "unknown option: $1" ;;
+      esac; shift
     done
     [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$ ]] || die "Device names: letters, digits, - and _ (max 31 chars)"
     [ "$name" != default ] || die "\"default\" is reserved for $AVD_NAME"
     [ ! -f "$AVD_HOME/$name.ini" ] || die "Device '$name' already exists"
     spec="$(profile_spec "$profile")" || die "Unknown profile '$profile'. Choose: $PROFILES"
     [ -d "$SDK_DIR/$SYS_IMG_REL" ] || die "System image missing — run $(cmd setup.sh) first"
+    if [ -n "$from" ]; then
+      [ -f "$AVD_HOME/$from.avd/config.ini" ] || die "No device named '$from'"
+      ! avd_outdated "$from" || die "'$from' runs an older Android image. Upgrade it first: $(cmd setup.sh) --upgrade-devices"
+      [ -z "$(serial_for_device "$from")" ] || die "Device '$from' is running — stop it first: $(cmd emulator-stop.sh) --device $from"
+    fi
     read -r hw w h dpi ram <<<"$spec"
     write_avd "$name" "$hw" "$w" "$h" "$dpi" "$ram" "$profile"
-    ok "Created device '$name' ($profile: ${w}x${h} @${dpi}dpi, ${ram} MB RAM)"
+    if [ -n "$from" ]; then
+      clone_avd_data "$from" "$name"
+      ok "Created device '$name' ($profile: ${w}x${h} @${dpi}dpi, ${ram} MB RAM) with the apps and data of '$from'"
+    else
+      ok "Created device '$name' ($profile: ${w}x${h} @${dpi}dpi, ${ram} MB RAM)"
+    fi
     echo "Start it with: $(cmd emulator-start.sh) --device $name" >&2 ;;
 
   delete)

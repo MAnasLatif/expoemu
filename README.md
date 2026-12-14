@@ -406,6 +406,14 @@ expoemu emulator stop --device small     # stop one; `down` stops all
   `--device pixel-7`. `open --all` and `screenshot --all` include it. Expo Go
   is installed automatically and Metro is tunnelled over USB.
 
+`--from` copies another device's installed apps, updated Chrome / Google
+apps and sign-ins into the new device, so you update only once:
+
+```bash
+expoemu emulator stop                    # the source device must be stopped
+expoemu device create tablet --profile tablet --from default
+```
+
 ## Optional: using Kiri instead of Docker Desktop
 
 [Kiri](https://runkiri.com) is a small, fast container runtime that speaks

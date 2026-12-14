@@ -118,7 +118,7 @@ load_config() {
   : "${AVD_DEVICE_NAME:=pixel_8}"
   : "${AVD_LCD_WIDTH:=1080}" "${AVD_LCD_HEIGHT:=2400}" "${AVD_LCD_DENSITY:=420}"
   : "${AVD_RAM_MB:=4096}" "${AVD_CORES:=4}" "${AVD_DATA_PARTITION:=8G}"
-  : "${EMULATOR_GPU:=host}" "${EMULATOR_HEADLESS:=false}"
+  : "${EMULATOR_GPU:=host}" "${EMULATOR_HEADLESS:=false}" "${INSTALL_AURORA_STORE:=true}"
   : "${ADB_SERVER_PORT:=5037}" "${METRO_PORT:=8081}"
   # Android package targeted by app/permission/locale commands (Expo Go).
   : "${APP_PACKAGE:=host.exp.exponent}"
@@ -467,6 +467,19 @@ upgrade_avd() {
   [ -n "$hw" ] && [ -n "$w" ] && [ -n "$h" ] && [ -n "$dpi" ] && [ -n "$ram" ] || return 1
   rm -rf "${AVD_HOME:?}/$name.avd"
   write_avd "$name" "$hw" "$w" "$h" "$dpi" "$ram" "$profile"
+}
+
+# clone_avd_data SRC DEST: copy SRC's data disk (installed apps, updates,
+# sign-ins) into DEST. Quick-boot snapshots are left out: they belong to SRC's
+# screen and hardware. On APFS `cp -c` makes copy-on-write clones: instant and
+# no extra disk space until either device changes.
+clone_avd_data() {
+  local src="$AVD_HOME/$1.avd" dest="$AVD_HOME/$2.avd" f
+  for f in userdata-qemu.img userdata-qemu.img.qcow2 encryptionkey.img \
+           encryptionkey.img.qcow2 cache.img cache.img.qcow2; do
+    [ -f "$src/$f" ] || continue
+    cp -c "$src/$f" "$dest/$f" 2>/dev/null || cp "$src/$f" "$dest/$f"
+  done
 }
 
 # Names of all created devices (AVDs), default first.

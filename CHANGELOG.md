@@ -6,6 +6,8 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
 ### Added
 
 - Every new emulator comes with Aurora Store (open source, from F-Droid,

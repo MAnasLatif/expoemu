@@ -110,7 +110,7 @@ everything with `expoemu cleanup --all`.
 
 | Command | What it does |
 |---------|--------------|
-| `expoemu setup` | One-time install (idempotent). `--runtime docker\|kiri`, `--accept-licenses`, `--recreate-avd` |
+| `expoemu setup` | One-time install (idempotent). `--runtime docker\|kiri`, `--accept-licenses`, `--recreate-avd`, `--upgrade-devices` (move devices to a newer Android image; resets their data) |
 | `expoemu up` | Boot the phone, start the container and Metro, open the app. `--no-animations`, `--headless`, `--cold-boot` |
 | `expoemu down` | Stop the container, emulator and adb server (image and caches kept) |
 | `expoemu status` | Health check of SDK, emulator, adb, container and Metro (exit 1 if broken) |

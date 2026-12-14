@@ -42,6 +42,9 @@ if [ ! -f "$AVD_HOME/$DEVICE.avd/config.ini" ]; then
   if [ "$DEVICE" = "$AVD_NAME" ]; then die "AVD '$AVD_NAME' not found. Run: $(cmd setup.sh)"; fi
   die "No device named '$DEVICE'. Create it with: $(cmd devices.sh) create $DEVICE --profile phone|small|large|tablet|foldable"
 fi
+if avd_outdated "$DEVICE"; then
+  warn "Device '$DEVICE' runs an older Android image. Upgrade it (resets its apps and data): $(cmd setup.sh) --upgrade-devices"
+fi
 [ "$HEADLESS" = true ] && EXTRA+=(-no-window)
 
 # --- 1. adb server (localhost only; Docker reaches it via host.docker.internal)

@@ -12,6 +12,11 @@ the project uses [Semantic Versioning](https://semver.org/).
   with Google APIs only. Sign in to the Play Store to install apps and keep
   Chrome, Google Play services and other apps up to date. The emulator is
   updated to 37.3.10.
+- `setup` finds devices made from an older system image and offers to move
+  them to the current one (this resets their apps and data).
+  `setup --upgrade-devices` does it without asking. System images no device
+  uses any more are deleted. `emulator start` warns when a device is on an
+  older image.
 
 ## [0.7.0] - 2026-11-16
 

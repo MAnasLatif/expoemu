@@ -26,7 +26,7 @@ Add `--device NAME` (or `-d NAME`) to any command to target one device; for
 
 | Command | What it does |
 |---------|--------------|
-| `setup [--accept-licenses] [--runtime docker\|kiri] [--recreate-avd] [--skip-sdk] [--skip-docker] [--no-global]` | One-time install: isolated Android SDK + Pixel phone in `~/.expoemu`, Docker image, and the global `expoemu` command (unless `--no-global`). Idempotent. `--accept-licenses` accepts the Android SDK license (ask the user first). |
+| `setup [--accept-licenses] [--runtime docker\|kiri] [--recreate-avd] [--upgrade-devices] [--skip-sdk] [--skip-docker] [--no-global]` | One-time install: isolated Android SDK + Pixel phone in `~/.expoemu`, Docker image, and the global `expoemu` command (unless `--no-global`). Idempotent. `--accept-licenses` accepts the Android SDK license (ask the user first). `--upgrade-devices` moves devices made from an older Android image to the current one and resets their apps and data (ask the user first). |
 | `install` | Install only the global `expoemu` command (npm, or Bun when run via `bunx`). Never uses sudo. |
 | `update` | Upgrade the global command to the latest release. `status` notes when one is available. |
 | `uninstall` | Remove the global command (SDK, devices and settings are kept). |

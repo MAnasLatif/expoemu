@@ -5,6 +5,11 @@
 #   scripts/setup.sh [--project /path/to/expo-app] [--accept-licenses]
 #                    [--runtime docker|kiri]
 #                    [--skip-sdk] [--skip-docker] [--recreate-avd] [--no-global]
+#                    [--upgrade-devices]
+#
+# --upgrade-devices  move devices made from an older system image to the
+#                    current one without asking (resets their apps and data).
+#                    Interactive runs ask; non-interactive runs skip without it.
 #
 # --no-global     don't install the global `expoemu` command (npx keeps working).
 #                 By default, setup run through npx/bunx installs it so that
@@ -16,7 +21,7 @@
 # On macOS it installs ONLY into $ENV_HOME (default ~/.expoemu):
 #   sdk/platform-tools   pinned adb (same version as the container)
 #   sdk/emulator         Google Android Emulator (uses Hypervisor.framework)
-#   sdk/system-images    Android 16 / API 36, Google APIs, x86_64 or arm64
+#   sdk/system-images    Android 17 / API 37, Google Play, x86_64 or arm64
 #   avd/                 one Pixel virtual device
 # Nothing is added to PATH, shell profiles, ~/Library/Android or ~/.android.
 # No Java is required on macOS: archives are fetched directly and checksummed
@@ -25,7 +30,7 @@
 source "$(dirname "$0")/lib/common.sh"
 
 # --- Arguments ---------------------------------------------------------------
-ARG_PROJECT="" ARG_RUNTIME="" ACCEPT_LICENSES="${ACCEPT_ANDROID_LICENSES:-no}" SKIP_SDK=0 SKIP_DOCKER=0 RECREATE_AVD=0 GLOBAL=1
+ARG_PROJECT="" ARG_RUNTIME="" ACCEPT_LICENSES="${ACCEPT_ANDROID_LICENSES:-no}" SKIP_SDK=0 SKIP_DOCKER=0 RECREATE_AVD=0 GLOBAL=1 UPGRADE=ask
 while [ $# -gt 0 ]; do
   case "$1" in
     --project) ARG_PROJECT="$2"; shift 2 ;;
@@ -37,6 +42,7 @@ while [ $# -gt 0 ]; do
     --skip-docker) SKIP_DOCKER=1; shift ;;
     --recreate-avd) RECREATE_AVD=1; shift ;;
     --no-global) GLOBAL=0; shift ;;
+    --upgrade-devices) UPGRADE=yes; shift ;;
     -h|--help) sed -n '2,/^# =====*$/p' "$0"; exit 0 ;;
     *) die "Unknown option: $1 (see --help)" ;;
   esac
@@ -153,6 +159,44 @@ if [ "$SKIP_SDK" = 0 ]; then
   else
     ok "AVD $AVD_NAME already exists (use --recreate-avd to rebuild it)"
   fi
+
+  # --- 4b. Move devices from an older system image to the current one -------
+  outdated=()
+  while read -r d; do
+    if [ -n "$d" ] && avd_outdated "$d"; then outdated+=("$d"); fi
+  done < <(list_devices)
+  if [ ${#outdated[@]} -gt 0 ]; then
+    warn "Device(s) on an older system image: ${outdated[*]}"
+    echo "  Upgrading moves them to Android ${SYSTEM_IMAGE_API} ($SYSTEM_IMAGE_TAG) and resets their apps and data." >&2
+    if [ "$UPGRADE" = ask ] && [ -t 0 ]; then
+      read -r -p "Upgrade them now? [y/N] " reply
+      [[ "$reply" =~ ^[Yy] ]] && UPGRADE=yes
+    fi
+    if [ "$UPGRADE" = yes ]; then
+      for d in "${outdated[@]}"; do
+        if [ -n "$(serial_for_device "$d" 2>/dev/null)" ]; then
+          warn "Skipped '$d': it is running (stop it, then re-run setup)"
+        elif upgrade_avd "$d"; then
+          ok "Upgraded device '$d' to Android ${SYSTEM_IMAGE_API} ($SYSTEM_IMAGE_TAG)"
+        else
+          warn "Skipped '$d': its config.ini is incomplete (delete and re-create it)"
+        fi
+      done
+    else
+      warn "Kept them as they are. Upgrade later with: $(cmd setup.sh) --upgrade-devices"
+    fi
+  fi
+
+  # --- 4c. Remove system images no device uses any more -----------------------
+  for img in "$SDK_DIR"/system-images/*/*/*/; do
+    [ -d "$img" ] || continue
+    rel="${img#"$SDK_DIR"/}"
+    [ "$rel" = "$SYS_IMG_REL/" ] && continue
+    grep -qxF "image.sysdir.1=$rel" "$AVD_HOME"/*.avd/config.ini 2>/dev/null && continue
+    rm -rf "$img"
+    rmdir "$(dirname "$img")" "$(dirname "$(dirname "$img")")" 2>/dev/null || true
+    ok "Removed unused system image $rel"
+  done
 
   # --- 5. Hardware acceleration check (Hypervisor.framework) ----------------
   if accel="$("$EMULATOR_BIN" -accel-check 2>&1)"; then

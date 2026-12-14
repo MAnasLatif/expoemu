@@ -22,9 +22,6 @@ cmd="${1:-list}"; shift || true
 case "$cmd" in help|-h|--help) sed -n '2,/^# =====*$/p' "$0"; exit 0 ;; esac
 require_sdk
 
-# Read one key from a device's config.ini.
-avd_conf() { awk -F= -v k="$2" '$1 == k { print $2 }' "$AVD_HOME/$1.avd/config.ini" 2>/dev/null; }
-
 case "$cmd" in
   list)
     running="$(running_emulators 2>/dev/null || true)"

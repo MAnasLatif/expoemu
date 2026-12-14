@@ -449,6 +449,26 @@ runtime.network.speed=full
 EOF
 }
 
+# avd_conf NAME KEY: one value from a device's config.ini.
+avd_conf() { awk -F= -v k="$2" '$1 == k { print $2 }' "$AVD_HOME/$1.avd/config.ini" 2>/dev/null; }
+
+# True when a device was made from an older system image than the pinned one.
+avd_outdated() { [ "$(avd_conf "$1" image.sysdir.1)" != "$SYS_IMG_REL/" ]; }
+
+# upgrade_avd NAME: move a device to the pinned system image. Keeps its
+# profile, hardware and screen; resets its data (apps, sign-ins, snapshots),
+# because data from another Android build doesn't boot reliably.
+upgrade_avd() {
+  local name="$1" profile hw w h dpi ram
+  profile="$(avd_conf "$name" expoemu.profile)"; [ -n "$profile" ] || profile=phone
+  hw="$(avd_conf "$name" hw.device.name)" w="$(avd_conf "$name" hw.lcd.width)"
+  h="$(avd_conf "$name" hw.lcd.height)" dpi="$(avd_conf "$name" hw.lcd.density)"
+  ram="$(avd_conf "$name" hw.ramSize)"
+  [ -n "$hw" ] && [ -n "$w" ] && [ -n "$h" ] && [ -n "$dpi" ] && [ -n "$ram" ] || return 1
+  rm -rf "${AVD_HOME:?}/$name.avd"
+  write_avd "$name" "$hw" "$w" "$h" "$dpi" "$ram" "$profile"
+}
+
 # Names of all created devices (AVDs), default first.
 list_devices() {
   local f n

@@ -482,6 +482,37 @@ clone_avd_data() {
   done
 }
 
+# Aurora Store APK, downloaded once from F-Droid and checksum-verified.
+# Prints its path.
+aurora_apk() {
+  local apk="$ENV_HOME/downloads/aurora-store-${AURORA_STORE_VERSION_CODE}.apk"
+  if [ ! -f "$apk" ] || ! echo "$AURORA_STORE_SHA256  $apk" | shasum -a 256 -c - >/dev/null 2>&1; then
+    mkdir -p "$(dirname "$apk")"
+    curl -fsSL -o "$apk.part" "https://f-droid.org/repo/com.aurora.store_${AURORA_STORE_VERSION_CODE}.apk" \
+      || { rm -f "$apk.part"; return 1; }
+    mv "$apk.part" "$apk"
+    echo "$AURORA_STORE_SHA256  $apk" | shasum -a 256 -c - >/dev/null 2>&1 || { rm -f "$apk"; return 1; }
+  fi
+  echo "$apk"
+}
+
+# Install Aurora Store on the device in ANDROID_SERIAL unless it is there.
+# Never fatal: without it the emulator works as before.
+ensure_aurora_store() {
+  [ "$INSTALL_AURORA_STORE" = true ] || return 0
+  [[ "$(adb_host shell pm path com.aurora.store 2>/dev/null)" == package:* ]] && return 0
+  local apk
+  apk="$(aurora_apk)" || { warn "Couldn't download Aurora Store (skipped; the emulator works without it)"; return 0; }
+  if adb_host install "$apk" >/dev/null 2>&1; then
+    # Let it install app updates and show download notifications.
+    adb_host shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
+    adb_host shell pm grant com.aurora.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+    ok "Installed Aurora Store: open it, tap Anonymous, then Updates > Update all to update Chrome and Google apps"
+  else
+    warn "Couldn't install Aurora Store (skipped; the emulator works without it)"
+  fi
+}
+
 # Names of all created devices (AVDs), default first.
 list_devices() {
   local f n

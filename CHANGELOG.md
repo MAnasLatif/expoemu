@@ -8,6 +8,10 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Every new emulator comes with Aurora Store (open source, from F-Droid,
+  checksum-verified). Tap **Anonymous**, then **Updates → Update all** to
+  update Chrome, WebView, Google Play services and the Play Store without a
+  Google account. `INSTALL_AURORA_STORE=false` turns it off.
 - `device create NAME --from DEVICE` copies a stopped device's installed apps,
   app updates and sign-ins, so you update Chrome and Google apps only once.
   On APFS the copy is instant and shares disk space.

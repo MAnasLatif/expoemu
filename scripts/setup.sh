@@ -160,6 +160,12 @@ if [ "$SKIP_SDK" = 0 ]; then
     ok "AVD $AVD_NAME already exists (use --recreate-avd to rebuild it)"
   fi
 
+  # Aurora Store APK, installed on each emulator's first boot. Optional.
+  if [ "$INSTALL_AURORA_STORE" = true ]; then
+    if aurora_apk >/dev/null; then ok "Aurora Store ${AURORA_STORE_VERSION} downloaded"
+    else warn "Couldn't download Aurora Store (it is retried when an emulator starts)"; fi
+  fi
+
   # --- 4b. Move devices from an older system image to the current one -------
   outdated=()
   while read -r d; do

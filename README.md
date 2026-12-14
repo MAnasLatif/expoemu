@@ -414,6 +414,14 @@ expoemu emulator stop                    # the source device must be stopped
 expoemu device create tablet --profile tablet --from default
 ```
 
+## Updating Chrome and Google apps without a Google account
+
+Every emulator comes with [Aurora Store](https://auroraoss.com) (open source,
+installed from F-Droid). Open it, tap **Anonymous**, then **Updates → Update
+all**. That updates Chrome, Android System WebView, Google Play services and
+the Play Store. With a Google account you can use the Play Store instead. Set
+`INSTALL_AURORA_STORE=false` to skip Aurora Store.
+
 ## Optional: using Kiri instead of Docker Desktop
 
 [Kiri](https://runkiri.com) is a small, fast container runtime that speaks

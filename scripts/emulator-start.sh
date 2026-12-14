@@ -100,6 +100,8 @@ if [ "$NO_ANIM" = 1 ]; then
   done
   ok "System animations disabled"
 fi
+# First boot of a device: add Aurora Store (updates Google apps without an account).
+ensure_aurora_store
 # Metro: device 127.0.0.1:PORT -> macOS 127.0.0.1:PORT -> container (published port)
 adb_host reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null
 ok "Device '$DEVICE' ready: $serial (Metro port $METRO_PORT reversed)"

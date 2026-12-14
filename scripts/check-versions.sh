@@ -48,6 +48,7 @@ img="$(latest "x86_64-${SYSTEM_IMAGE_API//./\\.}_r([0-9]+)\.zip" <<<"$IMG_XML")"
 # Newest stable API level with this image tag (skips betas, -ext and 16 KB images).
 api="$(grep -oE "system-images;android-[0-9.]+;${SYSTEM_IMAGE_TAG};x86_64\"" <<<"$IMG_XML" \
   | sed -E 's/.*android-([0-9.]+);.*/\1/' | sort -t. -k1,1n -k2,2n | tail -1)"
+aur="$(curl -fsSL https://f-droid.org/api/v1/packages/com.aurora.store | grep -oE '"suggestedVersionCode":[0-9]+' | grep -oE '[0-9]+$')"
 node="$(curl -fsSL https://nodejs.org/dist/index.json | grep -oE '"version":"v24\.[0-9.]+"' | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
 bun="$(curl -fsSI https://github.com/oven-sh/bun/releases/latest | tr -d '\r' | sed -nE 's#^location: .*/bun-v([0-9.]+)$#\1#Ip')"
 
@@ -57,6 +58,7 @@ row "Bun" "$BUN_VERSION" "$bun"
 row "cmdline-tools (linux)" "$CMDLINE_TOOLS_BUILD" "$clt"
 row "platform-tools" "$PLATFORM_TOOLS_VERSION" "$pt"
 row "emulator" "$EMULATOR_BUILD" "$emu"
+row "Aurora Store (versionCode)" "$AURORA_STORE_VERSION_CODE" "$aur"
 row "system image API level" "$SYSTEM_IMAGE_API" "$api"
 row "system image API $SYSTEM_IMAGE_API" "r$SYSTEM_IMAGE_REVISION" "r$img"
 
@@ -68,4 +70,5 @@ echo "  PLATFORM_TOOLS_DARWIN_SHA1=$(sha1_of "$REPO_XML" "platform-tools_r${pt}-
 echo "  EMULATOR_DARWIN_X64_SHA1=$(sha1_of "$REPO_XML" "emulator-darwin_x64-${emu}.zip")"
 echo "  EMULATOR_DARWIN_AARCH64_SHA1=$(sha1_of "$REPO_XML" "emulator-darwin_aarch64-${emu}.zip")"
 echo "  SYSTEM_IMAGE_X86_64_SHA1=$(sha1_of "$IMG_XML" "x86_64-${SYSTEM_IMAGE_API}_r${img}.zip")"
+echo "  AURORA_STORE_SHA256=$(curl -fsSL "https://f-droid.org/repo/com.aurora.store_${aur}.apk" | shasum -a 256 | cut -d' ' -f1)  (versionCode ${aur})"
 echo "  SYSTEM_IMAGE_ARM64_SHA1=$(sha1_of "$IMG_XML" "arm64-v8a-${SYSTEM_IMAGE_API}_r${img}.zip")"

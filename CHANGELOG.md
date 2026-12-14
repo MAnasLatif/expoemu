@@ -6,6 +6,8 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-14
+
 ### Changed
 
 - Devices now run Android 17 (API 37) with Google Play instead of Android 16

@@ -44,7 +44,10 @@ row() { printf '  %-26s pinned %-14s latest %s\n' "$1" "$2" "$3"; }
 pt="$(latest 'platform-tools_r([0-9.]+)-darwin\.zip' <<<"$REPO_XML")"
 emu="$(latest 'emulator-darwin_x64-([0-9]+)\.zip' <<<"$REPO_XML")"
 clt="$(latest 'commandlinetools-linux-([0-9]+)_latest\.zip' <<<"$REPO_XML")"
-img="$(latest "x86_64-${SYSTEM_IMAGE_API}_r([0-9]+)\.zip" <<<"$IMG_XML")"
+img="$(latest "x86_64-${SYSTEM_IMAGE_API//./\\.}_r([0-9]+)\.zip" <<<"$IMG_XML")"
+# Newest stable API level with this image tag (skips betas, -ext and 16 KB images).
+api="$(grep -oE "system-images;android-[0-9.]+;${SYSTEM_IMAGE_TAG};x86_64\"" <<<"$IMG_XML" \
+  | sed -E 's/.*android-([0-9.]+);.*/\1/' | sort -t. -k1,1n -k2,2n | tail -1)"
 node="$(curl -fsSL https://nodejs.org/dist/index.json | grep -oE '"version":"v24\.[0-9.]+"' | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
 bun="$(curl -fsSI https://github.com/oven-sh/bun/releases/latest | tr -d '\r' | sed -nE 's#^location: .*/bun-v([0-9.]+)$#\1#Ip')"
 
@@ -54,6 +57,7 @@ row "Bun" "$BUN_VERSION" "$bun"
 row "cmdline-tools (linux)" "$CMDLINE_TOOLS_BUILD" "$clt"
 row "platform-tools" "$PLATFORM_TOOLS_VERSION" "$pt"
 row "emulator" "$EMULATOR_BUILD" "$emu"
+row "system image API level" "$SYSTEM_IMAGE_API" "$api"
 row "system image API $SYSTEM_IMAGE_API" "r$SYSTEM_IMAGE_REVISION" "r$img"
 
 echo
